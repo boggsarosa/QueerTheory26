@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 2 — Harm Spectrum Grid | Queering the Machine</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple:#534AB7;--purple-lt:#EEEDFE;--purple-dk:#3C3489;
+    --teal:#0F6E56;--teal-lt:#E1F5EE;--teal-dk:#085041;
+    --amber:#BA7517;--amber-lt:#FAEEDA;--amber-dk:#633806;
+    --coral:#D85A30;--coral-lt:#FAECE7;
+    --red:#A32D2D;--red-lt:#FCEBEB;--red-dk:#791F1F;
+    --bg:#ffffff;--bg2:#F8F8F4;--border:#D3D1C7;
+    --text:#2C2C2A;--text-2:#5F5E5A;--text-3:#888780;
+    --radius:8px;--radius-lg:12px;
+    --font:system-ui,-apple-system,sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root{--bg:#1e1e1c;--bg2:#2a2a28;--border:#3d3d3a;--text:#e8e6e0;--text-2:#b4b2a9;--text-3:#888780;--purple-lt:#2a2660;--purple-dk:#c8c4f4;--teal-lt:#0a3328;--teal-dk:#7fd4bc;--amber-lt:#3a2a08;--amber-dk:#f5c870;--red-lt:#3a1010;--red-dk:#f09090;}
+  }
+  body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;}
+  .page{max-width:860px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+  header{border-bottom:2px solid var(--coral);padding-bottom:1.25rem;margin-bottom:1.5rem;}
+  .unit-label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--coral);margin-bottom:.35rem;}
+  h1{font-size:1.75rem;font-weight:700;line-height:1.25;}
+  .subtitle{font-size:.9rem;color:var(--text-2);margin-top:.4rem;}
+  h2{font-size:1.05rem;font-weight:700;margin-bottom:.5rem;}
+  p{font-size:.88rem;color:var(--text-2);line-height:1.65;margin-bottom:.6rem;}
+  p:last-child{margin-bottom:0;}
+  strong{color:var(--text);}
+  .instructions{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem 1.25rem;margin-bottom:1rem;font-size:.87rem;color:var(--text-2);}
+  #tray{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:.75rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:1rem;}
+  .hcard{padding:6px 13px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg);font-size:.8rem;font-weight:600;cursor:grab;user-select:none;white-space:nowrap;transition:opacity .15s,box-shadow .15s;}
+  .hcard:active{cursor:grabbing;opacity:.7;}
+  .hcard.dragging{opacity:.35;}
+  #grid-wrap{position:relative;width:100%;aspect-ratio:1/.75;min-height:300px;margin-bottom:.75rem;}
+  #grid-canvas{position:absolute;inset:0;width:100%;height:100%;}
+  #drop-zone{position:absolute;inset:0;cursor:default;}
+  #placed-layer{position:absolute;inset:0;pointer-events:none;}
+  .placed{position:absolute;transform:translate(-50%,-50%);padding:4px 9px;border-radius:var(--radius);font-size:.75rem;font-weight:600;border:1px solid var(--border);background:var(--bg);white-space:nowrap;pointer-events:none;}
+  #answer-layer{position:absolute;inset:0;display:none;pointer-events:none;}
+  .adot{position:absolute;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);border:2.5px solid white;pointer-events:all;cursor:pointer;z-index:10;}
+  .tooltip{position:absolute;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.6rem .85rem;font-size:.8rem;max-width:200px;z-index:20;display:none;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem;}
+  button.act{padding:7px 18px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg);font-size:.85rem;cursor:pointer;font-family:var(--font);color:var(--text);transition:background .12s;}
+  button.act:hover{background:var(--bg2);}
+  button.act.primary{background:var(--purple-lt);border-color:var(--purple);color:var(--purple-dk);font-weight:600;}
+  #feedback{display:none;background:var(--purple-lt);border:1px solid #afa9ec;border-radius:var(--radius-lg);padding:.9rem 1.1rem;font-size:.86rem;color:var(--purple-dk);line-height:1.65;}
+  #feedback.show{display:block;}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--text-3);margin-top:.5rem;}
+  .leg-item{display:flex;align-items:center;gap:5px;}
+  .leg-dot{width:10px;height:10px;border-radius:50%;border:2px solid white;flex-shrink:0;}
+  footer{border-top:1px solid var(--border);padding-top:1rem;margin-top:2rem;font-size:.78rem;color:var(--text-3);text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="unit-label">Queering the Machine &mdash; Unit 2</div>
+    <h1>The Harm Spectrum Grid</h1>
+    <p class="subtitle">Where do AI harms to queer communities sit on these two axes?</p>
+  </header>
+
+  <div class="instructions">
+    <strong>Activity:</strong> Drag each harm card from the tray onto the grid. Place it where you think it belongs &mdash; how individual or systemic is it? How recoverable or life-threatening? When all cards are placed, click <em>Reveal answers</em> to compare with the research. Hover the coloured dots to read the analysis.
+  </div>
+
+  <div id="tray"></div>
+
+  <div id="grid-wrap">
+    <canvas id="grid-canvas"></canvas>
+    <div id="drop-zone"></div>
+    <div id="placed-layer"></div>
+    <div id="answer-layer"></div>
+    <div class="tooltip" id="tip"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="act primary" onclick="reveal()">Reveal answers</button>
+    <button class="act" onclick="resetAll()">Reset</button>
+  </div>
+  <div id="feedback"></div>
+  <div class="legend" id="legend" style="display:none"></div>
+
+  <footer>Queering the Machine &mdash; Unit 2 &mdash; Interactive Learning Resource</footer>
+</div>
+
+<script>
+const HARMS = [
+  {id:'h1',label:'Misgendered autocomplete',color:'#888780',cx:.18,cy:.75,note:'Individual and low-stakes — annoying but recoverable. The most familiar entry point. Affects dignity but not safety in most contexts.'},
+  {id:'h2',label:'LLM pronoun failure',color:'#888780',cx:.38,cy:.68,note:'Systemic (affects all LLM users) but recoverable. Misgendering hurts dignity; it is not directly life-threatening in most Western contexts.'},
+  {id:'h3',label:'Content moderation shadowban',color:'#BA7517',cx:.60,cy:.62,note:'Systemic — platform-wide policies silence queer voices at scale. Economically damaging for creators. Recoverable in most Western contexts.'},
+  {id:'h4',label:'Deadnaming in academia',color:'#BA7517',cx:.22,cy:.42,note:'Individual but harder to recover from — institutional inertia makes name changes in databases slow, exhausting, and professionally damaging.'},
+  {id:'h5',label:'Facial recognition outing',color:'#D85A30',cx:.50,cy:.28,note:'Escalating severity. In liberal contexts, a serious privacy violation. In criminalised contexts, potentially fatal. Straddles the quadrant boundary.'},
+  {id:'h6',label:'Dating app surveillance',color:'#D85A30',cx:.62,cy:.22,note:'Systemic — states monitor apps like Grindr to identify and arrest queer people. Life-threatening in many countries.'},
+  {id:'h7',label:'State AI surveillance',color:'#A32D2D',cx:.78,cy:.12,note:'Most severe: government use of AI for mass identification and arrest of queer people. Life-threatening and systemic. This is where Western AI ethics frameworks fall silent.'},
+  {id:'h8',label:'Algorithmic bias in hiring',color:'#185FA5',cx:.55,cy:.72,note:'Systemic economic harm — queer people are disadvantaged by AI-screened hiring. Recoverable but structurally entrenched, and hard to detect or challenge.'},
+];
+
+const PAD = {l:.12,r:.05,t:.08,b:.15};
+let W=0,H=0,placed={},revealed=false,dragging=null;
+
+const tray=document.getElementById('tray');
+const wrap=document.getElementById('grid-wrap');
+const canvas=document.getElementById('grid-canvas');
+const ctx=canvas.getContext('2d');
+const placedLayer=document.getElementById('placed-layer');
+const answerLayer=document.getElementById('answer-layer');
+const tipEl=document.getElementById('tip');
+
+function toScreen(nx,ny){return{x:W*(PAD.l+nx*(1-PAD.l-PAD.r)),y:H*(PAD.t+ny*(1-PAD.t-PAD.b))};}
+
+function drawGrid(){
+  const dpr=window.devicePixelRatio||1;
+  W=wrap.offsetWidth;H=wrap.offsetHeight;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  canvas.style.width=W+'px';canvas.style.height=H+'px';
+  ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  const ox=W*PAD.l,oy=H*PAD.t,aw=W*(1-PAD.l-PAD.r),ah=H*(1-PAD.t-PAD.b);
+  // quadrant fills
+  const qs=[[0,0,.5,.5,'rgba(180,180,180,.06)'],[.5,0,.5,.5,'rgba(186,117,23,.07)'],[0,.5,.5,.5,'rgba(186,117,23,.07)'],[.5,.5,.5,.5,'rgba(163,45,45,.10)']];
+  qs.forEach(([fx,fy,fw,fh,col])=>{ctx.fillStyle=col;ctx.fillRect(ox+fx*aw,oy+fy*ah,fw*aw,fh*ah);});
+  // axes
+  ctx.strokeStyle='rgba(128,128,128,.35)';ctx.lineWidth=.8;ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(ox,oy+ah);ctx.lineTo(ox+aw,oy+ah);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ox,oy+ah);ctx.stroke();
+  // centre dashes
+  ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(128,128,128,.18)';
+  ctx.beginPath();ctx.moveTo(ox+aw/2,oy);ctx.lineTo(ox+aw/2,oy+ah);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(ox,oy+ah/2);ctx.lineTo(ox+aw,oy+ah/2);ctx.stroke();
+  ctx.setLineDash([]);
+  // arrowheads
+  function arr(x1,y1,x2,y2){ctx.strokeStyle='rgba(100,100,100,.45)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();const a=Math.atan2(y2-y1,x2-x1);ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-8*Math.cos(a-.4),y2-8*Math.sin(a-.4));ctx.lineTo(x2-8*Math.cos(a+.4),y2-8*Math.sin(a+.4));ctx.closePath();ctx.fillStyle='rgba(100,100,100,.45)';ctx.fill();}
+  arr(ox,oy+ah,ox+aw+14,oy+ah);arr(ox,oy+ah,ox,oy-14);
+  // axis labels
+  ctx.fillStyle='rgba(100,100,100,.65)';ctx.font=`${Math.max(9,W*.012)}px system-ui,sans-serif`;ctx.textAlign='center';
+  ctx.fillText('Individual',ox+aw*.15,oy+ah+18);
+  ctx.fillText('Systemic',ox+aw+12,oy+ah+18);
+  ctx.save();ctx.translate(ox-16,oy+ah*.65);ctx.rotate(-Math.PI/2);ctx.fillText('Recoverable',0,0);ctx.restore();
+  ctx.save();ctx.translate(ox-16,oy+ah*.2);ctx.rotate(-Math.PI/2);ctx.fillText('Life-threatening',0,0);ctx.restore();
+  // quadrant labels
+  ctx.fillStyle='rgba(100,100,100,.22)';ctx.font=`${Math.max(8,W*.01)}px system-ui,sans-serif`;
+  ctx.fillText('low stakes',ox+aw*.25,oy+ah*.88);
+  ctx.fillText('policy failures',ox+aw*.75,oy+ah*.88);
+  ctx.fillText('personal danger',ox+aw*.25,oy+ah*.13);
+  ctx.fillText('state violence',ox+aw*.75,oy+ah*.13);
+}
+
+function buildTray(){
+  tray.innerHTML='';
+  HARMS.forEach(h=>{
+    if(placed[h.id])return;
+    const el=document.createElement('div');
+    el.className='hcard';el.id='card-'+h.id;
+    el.textContent=h.label;
+    el.style.borderColor=h.color+'70';
+    el.draggable=true;
+    el.addEventListener('dragstart',e=>{dragging=h.id;el.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+    tray.appendChild(el);
+  });
+}
+
+function setupDrop(){
+  const dz=document.getElementById('drop-zone');
+  dz.style.cssText=`position:absolute;left:${PAD.l*100}%;top:${PAD.t*100}%;right:${PAD.r*100}%;bottom:${PAD.b*100}%`;
+  dz.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';});
+  dz.addEventListener('drop',e=>{
+    e.preventDefault();if(!dragging)return;
+    const rect=dz.getBoundingClientRect();
+    const nx=(e.clientX-rect.left)/rect.width;
+    const ny=(e.clientY-rect.top)/rect.height;
+    placeCard(dragging,nx,ny);dragging=null;
+  });
+}
+
+function placeCard(id,nx,ny){
+  placed[id]=true;
+  const h=HARMS.find(x=>x.id===id);
+  const el=document.createElement('div');
+  el.className='placed';el.id='p-'+id;
+  el.textContent=h.label;
+  el.style.borderColor=h.color+'80';
+  el.style.left=(PAD.l+nx*(1-PAD.l-PAD.r))*100+'%';
+  el.style.top=(PAD.t+ny*(1-PAD.t-PAD.b))*100+'%';
+  placedLayer.appendChild(el);
+  document.getElementById('card-'+id)?.remove();
+  if(Object.keys(placed).length===HARMS.length&&!revealed){
+    document.getElementById('feedback').className='show';
+    document.getElementById('feedback').textContent='All harms placed. Click "Reveal answers" to see where the research positions them.';
+  }
+}
+
+function reveal(){
+  revealed=true;
+  answerLayer.style.display='block';answerLayer.innerHTML='';
+  HARMS.forEach(h=>{
+    const dot=document.createElement('div');
+    dot.className='adot';
+    dot.style.background=h.color;
+    dot.style.left=(PAD.l+h.cx*(1-PAD.l-PAD.r))*100+'%';
+    dot.style.top=(PAD.t+h.cy*(1-PAD.t-PAD.b))*100+'%';
+    dot.addEventListener('mouseenter',e=>{
+      tipEl.innerHTML=`<strong>${h.label}</strong><br>${h.note}`;
+      tipEl.style.display='block';
+      const lp=(PAD.l+h.cx*(1-PAD.l-PAD.r));
+      const tp=(PAD.t+h.cy*(1-PAD.t-PAD.b));
+      tipEl.style.left=(lp>.65?lp*100-25+'%':lp*100+2+'%');
+      tipEl.style.top=(tp>.55?(tp-.22)*100+'%':(tp+.04)*100+'%');
+    });
+    dot.addEventListener('mouseleave',()=>tipEl.style.display='none');
+    answerLayer.appendChild(dot);
+  });
+  const fb=document.getElementById('feedback');
+  fb.className='show';
+  fb.innerHTML='<strong>Answer dots revealed.</strong> Hover each dot to read the analysis. Notice the dashed box on the lower-left — that is where mainstream AI ethics discourse concentrates its attention. The upper-right quadrant, where harms are both systemic and life-threatening, is where Western AI ethics frameworks most often go silent.';
+  // draw purple dashed box on canvas for "where discourse focuses"
+  drawGrid();
+  const ox=W*PAD.l,oy=H*PAD.t,aw=W*(1-PAD.l-PAD.r),ah=H*(1-PAD.t-PAD.b);
+  ctx.strokeStyle='#534AB7';ctx.lineWidth=1.5;ctx.setLineDash([5,3]);
+  ctx.strokeRect(ox,oy+ah*.5,aw*.5,ah*.5);
+  ctx.setLineDash([]);
+  ctx.fillStyle='#534AB7';ctx.font=`${Math.max(8,W*.01)}px system-ui,sans-serif`;ctx.textAlign='center';
+  ctx.fillText('← where most AI ethics discourse focuses',ox+aw*.25,oy+ah*.55);
+  // legend
+  const leg=document.getElementById('legend');leg.style.display='flex';leg.innerHTML='';
+  HARMS.forEach(h=>{
+    const it=document.createElement('div');it.className='leg-item';
+    it.innerHTML=`<div class="leg-dot" style="background:${h.color}"></div><span>${h.label}</span>`;
+    leg.appendChild(it);
+  });
+}
+
+function resetAll(){
+  Object.keys(placed).forEach(k=>delete placed[k]);
+  placedLayer.innerHTML='';answerLayer.style.display='none';answerLayer.innerHTML='';
+  document.getElementById('feedback').className='';document.getElementById('feedback').textContent='';
+  document.getElementById('legend').style.display='none';
+  revealed=false;drawGrid();buildTray();
+}
+
+function init(){drawGrid();buildTray();setupDrop();}
+window.addEventListener('resize',()=>{drawGrid();if(revealed)reveal();});
+init();
+</script>
+</body>
+</html>

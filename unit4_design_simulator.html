@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 4 — Design Decision Simulator | Queering the Machine</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  :root{--purple:#534AB7;--purple-lt:#EEEDFE;--purple-dk:#3C3489;--teal:#0F6E56;--teal-lt:#E1F5EE;--teal-dk:#085041;--blue:#185FA5;--blue-lt:#E6F1FB;--blue-dk:#0C447C;--amber:#BA7517;--amber-lt:#FAEEDA;--amber-dk:#633806;--red:#A32D2D;--red-lt:#FCEBEB;--red-dk:#791F1F;--green:#3B6D11;--green-lt:#EAF3DE;--green-dk:#27500A;--bg:#ffffff;--bg2:#F8F8F4;--border:#D3D1C7;--text:#2C2C2A;--text-2:#5F5E5A;--text-3:#888780;--radius:8px;--radius-lg:12px;--font:system-ui,-apple-system,sans-serif;}
+  @media(prefers-color-scheme:dark){:root{--bg:#1e1e1c;--bg2:#2a2a28;--border:#3d3d3a;--text:#e8e6e0;--text-2:#b4b2a9;--text-3:#888780;--purple-lt:#2a2660;--purple-dk:#c8c4f4;--teal-lt:#0a3328;--teal-dk:#7fd4bc;--blue-lt:#0a2040;--blue-dk:#80b8f0;--amber-lt:#3a2a08;--amber-dk:#f5c870;--red-lt:#3a1010;--red-dk:#f09090;--green-lt:#1a2e0a;--green-dk:#a8d870;}}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;font-size:15px;}
+  .page{max-width:860px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+  header{border-bottom:2px solid var(--blue);padding-bottom:1.25rem;margin-bottom:1.5rem;}
+  .unit-label{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin-bottom:.35rem;}
+  h1{font-size:1.75rem;font-weight:700;line-height:1.25;}
+  .subtitle{font-size:.9rem;color:var(--text-2);margin-top:.4rem;}
+  h2{font-size:1rem;font-weight:700;margin-bottom:.5rem;}
+  p{font-size:.87rem;color:var(--text-2);line-height:1.65;margin-bottom:.6rem;}
+  p:last-child{margin-bottom:0;}
+  strong{color:var(--text);}
+  em{font-style:italic;}
+  .instr{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.9rem 1.1rem;margin-bottom:1rem;font-size:.86rem;color:var(--text-2);}
+  .sc-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+  .sc-btn{padding:6px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg);font-size:.82rem;cursor:pointer;color:var(--text-2);font-family:var(--font);transition:all .15s;}
+  .sc-btn:hover{background:var(--bg2);color:var(--text);}
+  .sc-btn.active{background:var(--blue-lt);border-color:var(--blue);color:var(--blue-dk);font-weight:600;}
+  .sc-desc{background:var(--blue-lt);border:1px solid #85b7eb;border-radius:var(--radius-lg);padding:.9rem 1.1rem;margin-bottom:1rem;font-size:.86rem;color:var(--blue-dk);line-height:1.6;}
+  .two-col{display:grid;grid-template-columns:260px 1fr;gap:1rem;}
+  @media(max-width:620px){.two-col{grid-template-columns:1fr;}}
+  .power-track{display:flex;flex-direction:column;gap:5px;}
+  .plevel{display:flex;align-items:center;gap:.6rem;padding:.6rem .85rem;border-radius:var(--radius-lg);border:1px solid var(--border);cursor:pointer;transition:all .15s;background:var(--bg);}
+  .plevel:hover{background:var(--bg2);}
+  .plevel.sel.l0{border-color:var(--red);background:var(--red-lt);}
+  .plevel.sel.l1{border-color:var(--amber);background:var(--amber-lt);}
+  .plevel.sel.l2{border-color:var(--blue);background:var(--blue-lt);}
+  .plevel.sel.l3{border-color:var(--teal);background:var(--teal-lt);}
+  .plevel.sel.l4{border-color:var(--purple);background:var(--purple-lt);}
+  .pdot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+  .d0{background:var(--red);}
+  .d1{background:var(--amber);}
+  .d2{background:var(--blue);}
+  .d3{background:var(--teal);}
+  .d4{background:var(--purple);}
+  .pname{font-size:.83rem;font-weight:700;color:var(--text);}
+  .pwho{font-size:.75rem;color:var(--text-3);margin-top:1px;}
+  .outcome{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.1rem;min-height:200px;}
+  .out-placeholder{color:var(--text-3);font-size:.87rem;font-style:italic;}
+  .out-title{font-size:.9rem;font-weight:700;margin-bottom:.75rem;color:var(--text);}
+  .out-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.75rem;}
+  @media(max-width:480px){.out-grid{grid-template-columns:1fr;}}
+  .out-box{padding:.7rem;border-radius:var(--radius);background:var(--bg2);font-size:.82rem;line-height:1.55;}
+  .out-lbl{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3);margin-bottom:.25rem;}
+  .quote{border-left:3px solid var(--border);padding:.45rem .75rem;margin:.65rem 0;font-size:.83rem;color:var(--text-2);font-style:italic;line-height:1.55;}
+  .tension{padding:.6rem .8rem;border-radius:var(--radius);background:var(--amber-lt);color:var(--amber-dk);font-size:.82rem;margin-top:.5rem;line-height:1.55;}
+  .success{padding:.6rem .8rem;border-radius:var(--radius);background:var(--green-lt);color:var(--green-dk);font-size:.82rem;margin-top:.5rem;line-height:1.55;}
+  footer{border-top:1px solid var(--border);padding-top:1rem;margin-top:2rem;font-size:.78rem;color:var(--text-3);text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="unit-label">Queering the Machine &mdash; Unit 4</div>
+    <h1>Design Decision Simulator</h1>
+    <p class="subtitle">How does community power change AI design outcomes?</p>
+  </header>
+
+  <div class="instr">Choose a design scenario, then select a level of community involvement. See how the outcome &mdash; and the harm to queer communities &mdash; changes at each level.</div>
+
+  <div class="sc-bar">
+    <button class="sc-btn active" onclick="setScenario(0,this)">Gender field in dataset</button>
+    <button class="sc-btn" onclick="setScenario(1,this)">Content moderation policy</button>
+    <button class="sc-btn" onclick="setScenario(2,this)">Facial recognition rollout</button>
+  </div>
+
+  <div class="sc-desc" id="scDesc"></div>
+
+  <div class="two-col">
+    <div>
+      <h2 style="margin-bottom:.6rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--text-3)">Community power level</h2>
+      <div class="power-track" id="powerTrack"></div>
+    </div>
+    <div class="outcome" id="outcome">
+      <div class="out-placeholder">Select a power level to see the outcome</div>
+    </div>
+  </div>
+
+  <footer>Queering the Machine &mdash; Unit 4 &mdash; Interactive Learning Resource</footer>
+</div>
+
+<script>
+const SCENARIOS = [
+  {
+    desc:'<strong>Scenario:</strong> A tech company is building a training dataset for a new language model. They need to decide how to collect demographic data, including gender identity.',
+    outcomes:[
+      {who:'Engineering team only',what:'Male / Female binary field. No consultation. Ships in two weeks.',harm:'Non-binary and trans users are erased from the dataset entirely. The model learns binary gender as biological fact.',quote:'We just used the standard industry approach.',tension:'Predatory inclusion: adding "Other" later doesn\'t fix a model already trained on binary data.'},
+      {who:'Diversity & inclusion team added',what:'Male / Female / Non-binary / Prefer not to say. Announced as "inclusive."',harm:'Non-binary is still a single catch-all. Trans identities remain invisible. The D&I team has no power to change the training pipeline.',quote:'We consulted our D&I team. This was the compromise we could ship.',tension:'Pink washing: the rainbow logo on the release post doesn\'t change what the model learned.'},
+      {who:'Community survey conducted',what:'Free-text field added alongside binary options. Community asked to validate.',harm:'Free text is hard to normalise — engineers map most responses back to binary categories anyway. Community input shapes the form, not the model.',quote:'We surveyed 500 LGBTQ+ users. Their feedback informed our choices.',tension:'Consultation without power: community was heard but not in control of decisions.'},
+      {who:'Queer researchers co-design the schema',what:'Multi-dimensional approach: separate fields for gender identity, expression, pronouns. All optional. Documented in the model card.',harm:'Better — but queer researchers are unpaid consultants, not employees. Their labour is not sustained beyond this project.',quote:'We partnered with Queer in AI to design our data schema.',tension:'Queer in AI warns against short-term volunteer processes that exhaust community organisations without sustained funding.'},
+      {who:'Community holds veto power',what:'Queer community organisation reviews and can block any field design. Funded partnership. Data collected only with informed consent. Model card co-authored.',harm:'Closest to genuine inclusion — but requires the company to relinquish control. Very rare in practice.',quote:'This took six months longer than we planned. It was worth it.',tension:null},
+    ]
+  },
+  {
+    desc:'<strong>Scenario:</strong> A social media platform is updating its content moderation AI to reduce hate speech. They need to decide how to define harm and train the system.',
+    outcomes:[
+      {who:'Internal trust & safety team only',what:'List of banned words compiled from prior violations. Automated flagging at scale.',harm:'Queer words, Black vernacular, and sex worker terminology are disproportionately flagged. Shadowbanning of marginalised communities increases.',quote:'Our model achieves 94% accuracy on our test set.',tension:'The test set doesn\'t include queer content — 94% accuracy on what, exactly?'},
+      {who:'External researchers consulted',what:'Academic paper on hate speech informs the training data. Bias audit conducted post-launch.',harm:'The academic literature has its own biases. Audit finds problems after the harm has occurred.',quote:'We commissioned an independent audit.',tension:'Auditing after deployment is too late for communities already harmed by the system.'},
+      {who:'Community feedback loop added',what:'Users can flag false positives. Appeals process created. Quarterly transparency report.',harm:'Individual appeals take months. The burden of proof falls on already-marginalised users. Systemic patterns persist.',quote:'We have a robust appeals process.',tension:'Systems requiring marginalised users to prove their own harassment is wrong place the labour of fixing bias on those least resourced to do it.'},
+      {who:'Queer & marginalised communities co-design training data',what:'Community organisations help define what counts as hate speech vs. reclaimed language. Named representatives in the process.',harm:'Better — but power still lies with the platform. Community input can be overruled by leadership.',quote:'Our training data was co-created with affected communities.',tension:'Co-creation is not co-governance. The platform retains final say.'},
+      {who:'Affected communities govern moderation policy',what:'Independent oversight board with majority marginalised membership. Community can initiate policy changes. Binding decisions.',harm:'Most protective of queer communities — but requires platform to share power. Contentious with advertisers.',quote:'Our community board voted to reclassify this category of content.',tension:null},
+    ]
+  },
+  {
+    desc:'<strong>Scenario:</strong> A city government is considering deploying facial recognition AI in public spaces for "public safety." A civil liberties coalition raises concerns.',
+    outcomes:[
+      {who:'Government & vendor only',what:'System procured and deployed. No public consultation.',harm:'Queer people, especially those in criminalised contexts, are now identifiable in public space. The closet is abolished without consent.',quote:'This technology will make our streets safer.',tension:'In contexts where queerness is criminalised, this system becomes a tool of state persecution. In "liberal" contexts, it still ends anonymity in queer spaces.'},
+      {who:'Public comment period held',what:'90-day comment period. Civil liberties groups submit concerns. Government proceeds anyway.',harm:'Consultation without accountability. The comments are logged; the system is deployed.',quote:'We held an extensive public consultation.',tension:'Procedural inclusion is not the same as democratic control.'},
+      {who:'Independent technical audit required',what:'Third-party audit of accuracy across demographic groups before deployment. Results published.',harm:'Audit finds higher error rates for trans and gender non-conforming people. Government deploys anyway with a commitment to "improve accuracy."',quote:'Our audit showed 89% accuracy across all groups.',tension:'Improving the accuracy of a surveillance system doesn\'t make the system ethical — it makes it more effective at surveillance.'},
+      {who:'Affected communities define use constraints',what:'Community organisations negotiate binding restrictions: no real-time tracking, no use at protests, mandatory data deletion.',harm:'Constraints reduce harm but don\'t eliminate the infrastructure of surveillance.',quote:'We agreed to strict usage limitations with community partners.',tension:'Once infrastructure exists, constraints can be removed by future governments. The system outlasts the agreements.'},
+      {who:'Community holds deployment veto',what:'Civil liberties coalition retains right to halt deployment. Queer, racial justice, and disability organisations all have standing. System not deployed.',harm:'Minimal — the system doesn\'t exist.',quote:'After community review, we determined the risks outweighed the benefits.',tension:null},
+    ]
+  }
+];
+
+const LEVELS = [
+  {name:'No community involvement',cls:'l0',dot:'d0'},
+  {name:'Tokenistic consultation',cls:'l1',dot:'d1'},
+  {name:'Meaningful input',cls:'l2',dot:'d2'},
+  {name:'Co-design partnership',cls:'l3',dot:'d3'},
+  {name:'Community governance',cls:'l4',dot:'d4'},
+];
+
+let curS = 0, curL = -1;
+
+function setScenario(i, btn) {
+  curS = i; curL = -1;
+  document.querySelectorAll('.sc-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('scDesc').innerHTML = SCENARIOS[i].desc;
+  document.getElementById('outcome').innerHTML = '<div class="out-placeholder">Select a power level to see the outcome</div>';
+  buildTrack();
+}
+
+function buildTrack() {
+  const track = document.getElementById('powerTrack');
+  track.innerHTML = '';
+  LEVELS.forEach((lv, i) => {
+    const el = document.createElement('div');
+    el.className = `plevel ${lv.cls}${curL===i?' sel':''}`;
+    el.innerHTML = `<div class="pdot ${lv.dot}"></div><div><div class="pname">${lv.name}</div><div class="pwho">${SCENARIOS[curS].outcomes[i].who}</div></div>`;
+    el.onclick = () => selectLevel(i);
+    track.appendChild(el);
+  });
+}
+
+function selectLevel(i) {
+  curL = i;
+  buildTrack();
+  const o = SCENARIOS[curS].outcomes[i];
+  const lv = LEVELS[i];
+  document.getElementById('outcome').innerHTML = `
+    <div class="out-title">${lv.name}</div>
+    <div class="out-grid">
+      <div class="out-box"><div class="out-lbl">Design decision</div>${o.what}</div>
+      <div class="out-box"><div class="out-lbl">Harm to queer communities</div>${o.harm}</div>
+    </div>
+    <div class="quote">&ldquo;${o.quote}&rdquo;</div>
+    ${o.tension
+      ? `<div class="tension"><strong>Key tension:</strong> ${o.tension}</div>`
+      : `<div class="success"><strong>Closest to structural change.</strong> Community holds genuine power over the outcome. Note that even here, sustained funding, legal standing, and political will are required to maintain this over time.</div>`
+    }`;
+}
+
+setScenario(0, document.querySelector('.sc-btn.active'));
+</script>
+</body>
+</html>

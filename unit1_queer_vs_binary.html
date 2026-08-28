@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 1 — Queer Theory vs AI Binary | Queering the Machine</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #534AB7; --purple-lt: #EEEDFE; --purple-dk: #3C3489;
+    --teal: #0F6E56; --teal-lt: #E1F5EE; --teal-dk: #085041;
+    --coral: #D85A30; --coral-lt: #FAECE7; --coral-dk: #4A1B0C;
+    --red: #A32D2D; --red-lt: #FCEBEB; --red-dk: #791F1F;
+    --green: #3B6D11; --green-lt: #EAF3DE;
+    --amber-lt: #FAEEDA; --amber-dk: #633806;
+    --gray-100: #D3D1C7; --gray-50: #F1EFE8;
+    --bg: #ffffff; --bg2: #F8F8F4; --border: #D3D1C7;
+    --text: #2C2C2A; --text-2: #5F5E5A; --text-3: #888780;
+    --radius: 8px; --radius-lg: 12px;
+    --font: system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1e1e1c;--bg2:#2a2a28;--border:#3d3d3a;--text:#e8e6e0;--text-2:#b4b2a9;--text-3:#888780;--purple-lt:#2a2660;--purple-dk:#c8c4f4;--teal-lt:#0a3328;--teal-dk:#7fd4bc;--coral-lt:#3a1a0a;--coral-dk:#f0a070;--red-lt:#3a1010;--red-dk:#f09090;--green-lt:#1a2e0a;--amber-lt:#3a2a08;--amber-dk:#f5c870; }
+  }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px; }
+  .page { max-width: 820px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  header { border-bottom: 2px solid var(--purple); padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
+  .unit-label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--purple); margin-bottom: .35rem; }
+  h1 { font-size: 1.75rem; font-weight: 700; line-height: 1.25; }
+  .subtitle { font-size: .9rem; color: var(--text-2); margin-top: .4rem; }
+  h2 { font-size: 1.05rem; font-weight: 700; margin-bottom: .6rem; }
+  h3 { font-size: .95rem; font-weight: 700; margin-bottom: .5rem; }
+  p { font-size: .88rem; color: var(--text-2); line-height: 1.65; margin-bottom: .6rem; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text); }
+  .section { margin-bottom: 2rem; }
+  .section-title { font-size: .75rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: .4rem; }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: .9rem; }
+  .card-tinted { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: .9rem; }
+
+  /* SPECTRUM */
+  .spectrum-wrap { position: relative; margin: .5rem 0 2.5rem; }
+  .spectrum-bar { height: 32px; border-radius: 16px; background: linear-gradient(to right, #534AB7, #0F6E56, #D85A30, #D4537E); position: relative; cursor: default; }
+  .dot { position: absolute; top: 50%; transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%; border: 3px solid white; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+  .dot:hover, .dot.active { transform: translate(-50%, -50%) scale(1.3); box-shadow: 0 0 0 3px rgba(255,255,255,0.4); }
+  .dot-label { position: absolute; top: 40px; transform: translateX(-50%); font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--text-2); pointer-events: none; }
+  .spec-info { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .5rem; }
+  @media (max-width: 520px) { .spec-info { grid-template-columns: 1fr; } }
+  .spec-box { border-radius: var(--radius); padding: .85rem; min-height: 80px; font-size: .85rem; line-height: 1.6; }
+  .spec-qt { background: var(--purple-lt); border: 1px solid #afa9ec; color: var(--purple-dk); }
+  .spec-ai { background: var(--coral-lt); border: 1px solid #f0997b; color: var(--coral-dk); }
+  .spec-label { font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; margin-bottom: .35rem; opacity: .7; }
+  .spec-placeholder { color: var(--text-3); font-style: italic; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-right: 4px; margin-bottom: 3px; }
+  .tag-q { background: var(--purple-lt); color: var(--purple-dk); }
+  .tag-ai { background: var(--red-lt); color: var(--red-dk); }
+
+  /* FORM BUILDER */
+  .form-opts { display: flex; flex-wrap: wrap; gap: 8px; margin: .75rem 0; }
+  .fopt { padding: 6px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); font-size: .85rem; cursor: pointer; color: var(--text-2); font-family: var(--font); transition: all .15s; }
+  .fopt:hover { background: var(--bg2); color: var(--text); }
+  .fopt.sel { font-weight: 600; }
+  .fopt.sel-m { background: var(--teal-lt); border-color: var(--teal); color: var(--teal-dk); }
+  .fopt.sel-f { background: var(--purple-lt); border-color: var(--purple); color: var(--purple-dk); }
+  .fopt.sel-nb { background: var(--amber-lt); border-color: #BA7517; color: var(--amber-dk); }
+  .fopt.sel-o { background: var(--coral-lt); border-color: var(--coral); color: var(--coral-dk); }
+  .fopt.sel-ns, .fopt.sel-free { background: var(--bg2); border-color: var(--gray-100); color: var(--text); }
+  .feedback-row { min-height: 52px; margin-top: .5rem; }
+  .verdict { display: inline-block; font-size: .83rem; font-weight: 700; padding: 5px 12px; border-radius: var(--radius); margin-right: .5rem; }
+  .v-fail { background: var(--red-lt); color: var(--red-dk); }
+  .v-warn { background: var(--amber-lt); color: var(--amber-dk); }
+  .v-ok { background: var(--teal-lt); color: var(--teal-dk); }
+  .verdict-msg { font-size: .84rem; color: var(--text-2); line-height: 1.55; }
+  .tension-box { background: var(--teal-lt); border: 1px solid #5dcaa5; border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-top: 1rem; font-size: .87rem; color: var(--teal-dk); line-height: 1.6; }
+  footer { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 2rem; font-size: .78rem; color: var(--text-3); text-align: center; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="unit-label">Queering the Machine &mdash; Unit 1</div>
+    <h1>Queer Theory vs. AI Binary Classification</h1>
+    <p class="subtitle">An interactive exploration of the core tension in this module</p>
+  </header>
+
+  <div class="section">
+    <div class="section-title">Part 1 &mdash; The identity spectrum</div>
+    <div class="card">
+      <p>Queer theory holds that identity is fluid, plural, and context-dependent &mdash; never fixed. AI systems require discrete, stable labels to function. Click any dot on the spectrum to explore what queer theory says about that identity position, and how AI handles it.</p>
+      <div class="spectrum-wrap">
+        <div class="spectrum-bar" id="specBar"></div>
+      </div>
+      <div class="spec-info">
+        <div class="spec-box spec-qt" id="qtBox">
+          <div class="spec-label">Queer theory says&hellip;</div>
+          <div class="spec-placeholder">Click a dot on the spectrum above</div>
+        </div>
+        <div class="spec-box spec-ai" id="aiBox">
+          <div class="spec-label">AI classification does&hellip;</div>
+          <div class="spec-placeholder">Click a dot to see how AI handles this identity</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Part 2 &mdash; Design a gender field</div>
+    <div class="card">
+      <p>You are building a gender field for an AI training dataset. What options do you include? Select each option to see the implications of that design choice.</p>
+      <div class="form-opts">
+        <button class="fopt" id="fo-m" onclick="pick('m',this)">Male</button>
+        <button class="fopt" id="fo-f" onclick="pick('f',this)">Female</button>
+        <button class="fopt" id="fo-nb" onclick="pick('nb',this)">Non-binary</button>
+        <button class="fopt" id="fo-o" onclick="pick('o',this)">Other</button>
+        <button class="fopt" id="fo-ns" onclick="pick('ns',this)">Prefer not to say</button>
+        <button class="fopt" id="fo-free" onclick="pick('free',this)">Free text</button>
+      </div>
+      <div class="feedback-row" id="feedbackRow"></div>
+    </div>
+    <div class="tension-box">
+      <strong>Core tension:</strong> Queer theory holds that identity is <em>performative</em> &mdash; an ongoing, context-dependent negotiation, not a stable category (Butler, 1990). AI classification requires discrete, stable labels to train on. Every design choice in a form field encodes a theory of identity &mdash; whether the designer intends it or not.
+    </div>
+  </div>
+
+  <footer>Queering the Machine &mdash; Unit 1 &mdash; Interactive Learning Resource</footer>
+</div>
+
+<script>
+const DOTS = [
+  { left: '10%', color: '#534AB7', label: 'Non-binary',
+    qt: '<span class="tag tag-q">fluid</span><span class="tag tag-q">non-category</span> Non-binary identity refuses the male/female axis entirely. Queer theory treats this not as a "third category" but as evidence that categories themselves are insufficient — identity is a practice, not a container (Butler, 1990).',
+    ai: '<span class="tag tag-ai">erased</span> Most AI systems have no non-binary option. Facial analysis assigns male or female. LLMs default to binary pronouns. The identity is either erased or forced into the wrong box.' },
+  { left: '28%', color: '#2a7a6a', label: 'Genderfluid',
+    qt: '<span class="tag tag-q">fluid</span><span class="tag tag-q">temporal</span> Genderfluidity means identity shifts over time and context. Queer theory sees this as entirely coherent — Butler argues all gender is performed differently across contexts. The "fluidity" is not instability; it is the truth of how gender works.',
+    ai: '<span class="tag tag-ai">frozen</span> AI needs a single label per data point. A system trained today captures one moment — it cannot represent change over time or context-switching. The model permanently assigns what was temporarily expressed.' },
+  { left: '50%', color: '#D85A30', label: 'Bisexual',
+    qt: '<span class="tag tag-q">plural</span><span class="tag tag-q">both/and</span> Bisexuality challenges the gay/straight binary. Queer theory notes that bi erasure is a systemic pattern — bisexual people are often classified depending on their current partner, flattening a plural identity into a single legible label.',
+    ai: '<span class="tag tag-ai">misclassified</span> Sexuality inference systems typically only model gay vs. straight. Bisexuality produces inconsistent signals — the model misclassifies because the category doesn\'t exist in its label set.' },
+  { left: '70%', color: '#b84a72', label: 'Trans woman',
+    qt: '<span class="tag tag-q">trans</span><span class="tag tag-q">complete</span> Trans womanhood is a full and complete gender identity. Queer and trans theory insists that gender assigned at birth is not more "real" than lived gender. Trans women are women.',
+    ai: '<span class="tag tag-ai">misgendered</span><span class="tag tag-ai">deadnamed</span> Facial recognition systems trained on cisgender faces misclassify trans women at high rates. Academic and professional databases that won\'t update name records reproduce the gender assigned at birth indefinitely.' },
+  { left: '88%', color: '#8c3060', label: 'Intersex',
+    qt: '<span class="tag tag-q">bodily</span><span class="tag tag-q">complex</span> Intersex refers to people born with sex characteristics that don\'t fit typical binary definitions. Queer and feminist scholars note that medical institutions have historically "corrected" intersex bodies — violence encoded in data before AI ever enters the picture.',
+    ai: '<span class="tag tag-ai">erased</span> Medical datasets used to train AI diagnostic systems largely erase intersex variation — it was surgically "corrected" out of the records. AI systems reproduce the binary as if it were biological fact, not institutional practice.' },
+];
+
+const CHOICES = {
+  m:    { cls:'sel-m',  label:'Male only',                  verdict:'v-fail', msg:'Erases everyone who isn\'t male. Training data reflects only one half of the binary.' },
+  f:    { cls:'sel-f',  label:'Female only',                verdict:'v-fail', msg:'Same problem, other direction. Binary thinking in action.' },
+  nb:   { cls:'sel-nb', label:'+ Non-binary',               verdict:'v-warn', msg:'"Non-binary" as a single category still flattens enormous diversity. It also implies three discrete options rather than a spectrum. An improvement, but not a solution.' },
+  o:    { cls:'sel-o',  label:'+ Other',                    verdict:'v-warn', msg:'"Other" acknowledges a gap without respecting the identities it groups together. Many people find being categorised as "other" othering.' },
+  ns:   { cls:'sel-ns', label:'+ Prefer not to say',        verdict:'v-warn', msg:'Respects privacy, but creates a large unlabelled category that training data can\'t use well. And it puts the burden of self-protection on the user.' },
+  free: { cls:'sel-free',label:'Free text',                 verdict:'v-ok',   msg:'Most inclusive — but introduces inconsistency and is hard to use in ML pipelines without normalisation. The tension between inclusion and usability has no perfect answer.' },
+};
+
+let lastPick = null;
+
+function buildSpectrum() {
+  const bar = document.getElementById('specBar');
+  DOTS.forEach((d, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    dot.style.cssText = `left:${d.left};background:${d.color}`;
+    dot.id = 'dot'+i;
+    const lbl = document.createElement('span');
+    lbl.className = 'dot-label';
+    lbl.textContent = d.label;
+    dot.appendChild(lbl);
+    dot.addEventListener('click', () => {
+      document.querySelectorAll('.dot').forEach(x => x.classList.remove('active'));
+      dot.classList.add('active');
+      document.getElementById('qtBox').innerHTML = `<div class="spec-label">Queer theory says&hellip;</div>${d.qt}`;
+      document.getElementById('aiBox').innerHTML = `<div class="spec-label">AI classification does&hellip;</div>${d.ai}`;
+    });
+    bar.appendChild(dot);
+  });
+}
+
+function pick(key, btn) {
+  if (lastPick) {
+    const prev = document.getElementById('fo-'+lastPick);
+    if (prev) { prev.className = 'fopt'; }
+  }
+  if (lastPick === key) { lastPick = null; document.getElementById('feedbackRow').innerHTML = ''; return; }
+  lastPick = key;
+  const c = CHOICES[key];
+  btn.className = 'fopt sel ' + c.cls;
+  document.getElementById('feedbackRow').innerHTML =
+    `<span class="verdict ${c.verdict}">${c.label}</span><span class="verdict-msg">${c.msg}</span>`;
+}
+
+buildSpectrum();
+</script>
+</body>
+</html>

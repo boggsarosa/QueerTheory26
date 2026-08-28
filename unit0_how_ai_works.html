@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 0 — How AI Works | Queering the Machine</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #534AB7; --purple-lt: #EEEDFE; --purple-dk: #3C3489;
+    --teal: #0F6E56; --teal-lt: #E1F5EE; --teal-dk: #085041;
+    --amber: #BA7517; --amber-lt: #FAEEDA; --amber-dk: #633806;
+    --green: #3B6D11; --green-lt: #EAF3DE; --green-dk: #27500A;
+    --gray-50: #F1EFE8; --gray-100: #D3D1C7; --gray-400: #888780; --gray-800: #444441;
+    --red-lt: #FCEBEB; --red-dk: #791F1F; --red: #A32D2D;
+    --bg: #ffffff; --bg2: #F8F8F4; --border: #D3D1C7;
+    --text: #2C2C2A; --text-2: #5F5E5A; --text-3: #888780;
+    --radius: 8px; --radius-lg: 12px;
+    --font: system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c; --bg2: #2a2a28; --border: #3d3d3a;
+      --text: #e8e6e0; --text-2: #b4b2a9; --text-3: #888780;
+      --purple-lt: #2a2660; --purple-dk: #c8c4f4;
+      --teal-lt: #0a3328; --teal-dk: #7fd4bc;
+      --amber-lt: #3a2a08; --amber-dk: #f5c870;
+      --green-lt: #1a2e0a; --green-dk: #a8d870;
+      --red-lt: #3a1010; --red-dk: #f09090;
+    }
+  }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px; }
+  .page { max-width: 820px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  header { border-bottom: 2px solid var(--purple); padding-bottom: 1.25rem; margin-bottom: 1.75rem; }
+  .unit-label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--purple); margin-bottom: .35rem; }
+  h1 { font-size: 1.75rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+  .subtitle { font-size: .9rem; color: var(--text-2); margin-top: .4rem; }
+  .tab-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .tab { padding: 7px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); font-size: 13px; cursor: pointer; color: var(--text-2); transition: all .15s; font-family: var(--font); }
+  .tab:hover { background: var(--bg2); color: var(--text); }
+  .tab.active { background: var(--purple-lt); border-color: var(--purple); color: var(--purple-dk); font-weight: 600; }
+  .panel { display: none; } .panel.active { display: block; }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: .9rem; }
+  .card-tinted { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: .9rem; }
+  .card-green { background: var(--green-lt); border: 1px solid #a0c878; border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: .9rem; }
+  .card-purple { background: var(--purple-lt); border: 1px solid #afa9ec; border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: .9rem; }
+  h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: .6rem; color: var(--text); }
+  h3 { font-size: .95rem; font-weight: 700; margin-bottom: .4rem; color: var(--text); }
+  p { margin-bottom: .75rem; font-size: .9rem; color: var(--text-2); line-height: 1.65; }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text); font-weight: 600; }
+  .pipeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 1rem 0; }
+  .pipe-step { border: 1px solid var(--border); padding: .85rem; cursor: pointer; transition: all .15s; background: var(--bg); position: relative; }
+  .pipe-step:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .pipe-step:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+  .pipe-step:not(:first-child) { border-left: none; }
+  .pipe-step:hover { background: var(--bg2); }
+  .pipe-step.active { background: var(--purple-lt); border-color: var(--purple); z-index: 1; }
+  .pipe-step.active + .pipe-step { border-left: 1px solid var(--border); }
+  .pipe-num { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); margin-bottom: .3rem; }
+  .pipe-title { font-size: .85rem; font-weight: 700; color: var(--text); margin-bottom: .25rem; }
+  .pipe-desc { font-size: .78rem; color: var(--text-2); line-height: 1.5; }
+  .pipe-detail { border-radius: var(--radius); background: var(--purple-lt); border: 1px solid #afa9ec; padding: .9rem 1rem; margin-top: .75rem; font-size: .87rem; color: var(--purple-dk); line-height: 1.65; display: none; }
+  .pipe-detail.active { display: block; }
+  .ai-types { display: grid; grid-template-columns: 1fr; gap: .75rem; }
+  .ai-type { border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; }
+  .ai-type-header { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; }
+  .badge-purple { background: var(--purple-lt); color: var(--purple-dk); }
+  .badge-amber { background: var(--amber-lt); color: var(--amber-dk); }
+  .badge-teal { background: var(--teal-lt); color: var(--teal-dk); }
+  .ai-type-name { font-size: .9rem; font-weight: 700; color: var(--text); }
+  .qp-label { font-size: .8rem; font-weight: 700; color: var(--red); margin-top: .4rem; }
+  .glossary { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  @media (max-width: 560px) { .glossary { grid-template-columns: 1fr; } .pipeline { grid-template-columns: 1fr 1fr; } }
+  .gterm { border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem; cursor: pointer; transition: background .15s; }
+  .gterm:hover { background: var(--bg2); }
+  .gterm.open { background: var(--purple-lt); border-color: #afa9ec; }
+  .gterm-name { font-size: .85rem; font-weight: 700; color: var(--text); margin-bottom: .3rem; }
+  .gterm-hint { font-size: .75rem; color: var(--text-3); }
+  .gterm-def { font-size: .83rem; color: var(--purple-dk); line-height: 1.6; margin-top: .4rem; display: none; }
+  .gterm.open .gterm-hint { display: none; }
+  .gterm.open .gterm-def { display: block; }
+  .quiz-q { margin-bottom: 1.25rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+  .quiz-q p { font-weight: 600; color: var(--text); margin-bottom: .75rem; font-size: .9rem; }
+  .quiz-opt { display: block; width: 100%; text-align: left; padding: .6rem .9rem; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); font-size: .86rem; margin-bottom: .45rem; cursor: pointer; color: var(--text); font-family: var(--font); transition: background .12s; }
+  .quiz-opt:hover:not(:disabled) { background: var(--bg2); }
+  .quiz-opt.correct { background: var(--teal-lt); border-color: var(--teal); color: var(--teal-dk); font-weight: 600; }
+  .quiz-opt.wrong { background: var(--red-lt); border-color: var(--red); color: var(--red-dk); }
+  .quiz-fb { font-size: .84rem; padding: .7rem .9rem; border-radius: var(--radius); margin-top: .4rem; line-height: 1.6; display: none; }
+  .quiz-fb.show { display: block; }
+  .quiz-fb.ok { background: var(--teal-lt); color: var(--teal-dk); }
+  .quiz-fb.no { background: var(--red-lt); color: var(--red-dk); }
+  .score-bar { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem; margin-top: 1rem; text-align: center; font-size: .9rem; display: none; }
+  .score-bar.show { display: block; }
+  .score-num { font-size: 2rem; font-weight: 800; color: var(--purple); }
+  footer { border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 2rem; font-size: .78rem; color: var(--text-3); text-align: center; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="unit-label">Queering the Machine &mdash; Unit 0</div>
+    <h1>How AI Works</h1>
+    <p class="subtitle">A foundation for the module &mdash; approx. 1&ndash;2 hours &mdash; required for undergraduates</p>
+  </header>
+
+  <div class="tab-bar">
+    <button class="tab active" onclick="showTab(0,this)">1. What is AI?</button>
+    <button class="tab" onclick="showTab(1,this)">2. How it learns</button>
+    <button class="tab" onclick="showTab(2,this)">3. Key terms</button>
+    <button class="tab" onclick="showTab(3,this)">4. Check your understanding</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="panel active" id="t0">
+    <div class="card">
+      <h2>The four-stage AI pipeline</h2>
+      <p>Every AI system &mdash; from a simple photo tagger to ChatGPT &mdash; passes through roughly the same four stages. Click each stage to see what happens and where bias enters.</p>
+      <div class="pipeline">
+        <div class="pipe-step" id="ps0" onclick="showStage(0)">
+          <div class="pipe-num">Stage 1</div>
+          <div class="pipe-title">Data collection</div>
+          <div class="pipe-desc">Gather examples for the system to learn from</div>
+        </div>
+        <div class="pipe-step" id="ps1" onclick="showStage(1)">
+          <div class="pipe-num">Stage 2</div>
+          <div class="pipe-title">Labelling</div>
+          <div class="pipe-desc">Humans tag each example with the &ldquo;right answer&rdquo;</div>
+        </div>
+        <div class="pipe-step" id="ps2" onclick="showStage(2)">
+          <div class="pipe-num">Stage 3</div>
+          <div class="pipe-title">Training</div>
+          <div class="pipe-desc">The model finds patterns in labelled data</div>
+        </div>
+        <div class="pipe-step" id="ps3" onclick="showStage(3)">
+          <div class="pipe-num">Stage 4</div>
+          <div class="pipe-title">Output</div>
+          <div class="pipe-desc">The model classifies new inputs it has never seen</div>
+        </div>
+      </div>
+      <div class="pipe-detail" id="pd0"><strong>Data collection:</strong> Before any AI can work, someone has to gather examples. For a facial recognition system, that means thousands of photos of faces. For a language model, billions of sentences from the web. The data collected shapes everything that follows &mdash; if the data reflects certain groups more than others, the model will too.</div>
+      <div class="pipe-detail" id="pd1"><strong>Labelling:</strong> Raw data isn&rsquo;t useful on its own. Humans &mdash; often low-paid workers on crowdsourcing platforms like Amazon Mechanical Turk &mdash; attach labels: &ldquo;this face is male,&rdquo; &ldquo;this sentence is toxic,&rdquo; &ldquo;this image contains a cat.&rdquo; These labels encode human judgements, categories, and assumptions. The model learns to reproduce them.</div>
+      <div class="pipe-detail" id="pd2"><strong>Training:</strong> The model processes the labelled data millions of times, adjusting its internal settings until it gets good at predicting the labels. It doesn&rsquo;t &ldquo;understand&rdquo; anything &mdash; it finds statistical patterns. If most examples labelled &ldquo;doctor&rdquo; show men, it learns to associate doctors with men.</div>
+      <div class="pipe-detail" id="pd3"><strong>Output:</strong> Now the trained model can take new inputs and produce outputs &mdash; a label, a prediction, generated text. This is the moment where bias in the data becomes bias in the world: the model&rsquo;s outputs affect real hiring decisions, content moderation, bail applications, healthcare, and more.</div>
+    </div>
+    <div class="card-tinted">
+      <h3>Why this matters for this module</h3>
+      <p>AI systems do not discover truth &mdash; they reproduce patterns from the data they were trained on. If that data reflects a world where gender is binary, where queer people are underrepresented or negatively labelled, where certain languages and cultures dominate &mdash; the model reproduces all of that. <strong>This is not a bug. It is how the technology works.</strong></p>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="panel" id="t1">
+    <div class="card">
+      <h2>Three types of AI system in this module</h2>
+      <div class="ai-types">
+        <div class="ai-type">
+          <div class="ai-type-header"><span class="badge badge-purple">Classification</span><span class="ai-type-name">Puts inputs into categories</span></div>
+          <p>Examples: facial recognition (male/female), content moderation (safe/unsafe), hiring screening (qualified/unqualified).</p>
+          <p class="qp-label">The queer theory problem:</p>
+          <p>Classification requires discrete, pre-set categories. It cannot handle fluid, multiple, or shifting identities &mdash; it forces everything into whichever box is closest.</p>
+        </div>
+        <div class="ai-type">
+          <div class="ai-type-header"><span class="badge badge-amber">Large language models (LLMs)</span><span class="ai-type-name">Generate text</span></div>
+          <p>Examples: ChatGPT, Claude, Gemini. Trained on vast amounts of text from the internet. They predict what word comes next &mdash; they do not &ldquo;understand&rdquo; language.</p>
+          <p class="qp-label">The queer theory problem:</p>
+          <p>The internet is not neutral. LLMs absorb its biases &mdash; defaulting to straight, cisgender characters; failing non-binary pronouns; associating queer identities with negative contexts.</p>
+        </div>
+        <div class="ai-type">
+          <div class="ai-type-header"><span class="badge badge-teal">Recommendation &amp; moderation</span><span class="ai-type-name">Curates what you see</span></div>
+          <p>Examples: social media feeds, content moderation systems, search ranking. Decides what content to show, amplify, hide, or remove.</p>
+          <p class="qp-label">The queer theory problem:</p>
+          <p>These systems shadowban queer content at disproportionate rates, treat reclaimed queer language as slurs, and amplify normative content because it generates more engagement data.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card-green">
+      <h3>One key principle to carry into the module</h3>
+      <p>Training data is not neutral. It is a collection of human decisions: what to include, what to label, and how to label it. Every AI system inherits the assumptions, power structures, and blind spots of the humans who built its data. <strong>This module asks you to make those invisible decisions visible.</strong></p>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="panel" id="t2">
+    <p style="font-size:.87rem;color:var(--text-2);margin-bottom:.9rem">Click any card to expand its definition. These terms appear throughout the module &mdash; return here whenever you need a reminder.</p>
+    <div class="glossary" id="glossary"></div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div class="panel" id="t3">
+    <p style="font-size:.87rem;color:var(--text-2);margin-bottom:1rem">Four questions to check your understanding before starting Unit 1. Select the best answer for each.</p>
+    <div id="quiz"></div>
+    <div class="score-bar" id="scorebar">
+      <div class="score-num" id="scorenum">0/4</div>
+      <p style="margin-top:.3rem">You can review the explanations above and revisit earlier tabs before moving to Unit 1.</p>
+    </div>
+  </div>
+
+  <footer>Queering the Machine &mdash; Unit 0 &mdash; Interactive Learning Resource</footer>
+</div>
+
+<script>
+const TERMS = [
+  ["Training data","The examples an AI learns from. Unrepresentative training data produces biased models — the model learns whatever patterns were in the data it was given."],
+  ["Classification","Sorting an input into a predefined category. Always requires discrete, pre-set labels — there is no room for 'both,' 'neither,' or 'it depends.'"],
+  ["Algorithmic bias","When an AI produces systematically different (usually worse) outcomes for some groups than others. Often caused by imbalanced or poorly labelled training data."],
+  ["Large language model (LLM)","An AI trained on enormous amounts of text to predict and generate language. Reproduces statistical patterns from its training data, including normative assumptions about gender and sexuality."],
+  ["Content moderation","Automated systems that decide what is allowed on a platform. Disproportionately flag and remove queer content, sex worker content, and reclaimed language."],
+  ["Shadowban","When a platform suppresses your content — reducing reach, hiding posts from search — without notifying you. Queer creators are disproportionately shadowbanned."],
+  ["Facial recognition","AI that identifies or classifies people from their face. Misclassifies women, darker-skinned people, and trans/non-binary people at higher rates than white cisgender men."],
+  ["Representational harm","Harm caused by how AI renders (or fails to render) certain groups — through stereotyping, erasure, misgendering, or demeaning portrayals."],
+  ["Allocative harm","Harm caused when AI decisions affect who gets resources or punishment — jobs, loans, bail decisions, healthcare."],
+  ["Cisnormative","Assuming everyone is cisgender (that their gender identity matches the sex assigned at birth). Many AI systems are cisnormative by default."],
+  ["Heteronormative","Assuming heterosexuality as the default. LLMs trained on mainstream text reproduce heteronormative assumptions throughout their outputs."],
+];
+
+const QUESTIONS = [
+  {q:"An AI facial recognition system trained mainly on photos of white men is used to identify suspects for police. What is most likely to happen?",
+   opts:["It will perform equally well on all demographic groups","It will misidentify women and people of colour at higher rates","It will only work on the people it was trained on","The training data has no effect on outputs"],
+   correct:1,
+   fb:"Because the training data was not representative, the model learned to recognise white male faces more accurately. This is documented — facial recognition systems show significantly higher error rates for darker-skinned women (Buolamwini & Gebru, 2018). This is algorithmic bias caused by unrepresentative training data."},
+  {q:"A social media platform trains its content moderation AI on posts that human moderators previously flagged as 'problematic.' Those moderators had repeatedly flagged LGBTQ+ content. What will the AI likely do?",
+   opts:["Learn to flag content based on objective harm criteria","Ignore LGBTQ+ content as irrelevant","Continue to disproportionately flag LGBTQ+ content","Improve on the human moderators' decisions"],
+   correct:2,
+   fb:"The AI learns to reproduce the patterns in its training data. If human moderators disproportionately flagged LGBTQ+ content, the AI will learn to do the same — and at greater scale and speed. This is why 'just automate the human process' is not a neutral move: it industrialises existing bias."},
+  {q:"A company builds a large language model by scraping billions of sentences from the internet. The internet contains significant amounts of homophobic language and very little text written by non-binary people. What should we expect?",
+   opts:["The model will have no opinions about gender or sexuality","The model will automatically correct for underrepresentation","The model will likely reproduce heteronormative assumptions and fail with non-binary pronouns","The internet is too large for any particular bias to emerge"],
+   correct:2,
+   fb:"LLMs reproduce statistical patterns in their training data. A model trained on text that predominantly uses binary pronouns and contains anti-queer language will reflect those patterns — defaulting to cisgender characters, mishandling they/them pronouns, and associating queerness with negative contexts."},
+  {q:"Which best describes why 'just add more diverse data' is not a complete solution to AI bias?",
+   opts:["Diverse data makes AI systems slower and less accurate","Adding data from marginalised communities can increase surveillance of those communities, and doesn't change who holds power in the design process","There isn't enough diverse data available","Diverse data only helps with language models, not other AI systems"],
+   correct:1,
+   fb:"More representative data can reduce some biases — but if a surveillance system becomes better at identifying queer people, that makes it more dangerous in countries where queerness is criminalised. And better data doesn't change who decides what the system does, who it targets, or whether it should exist at all."},
+];
+
+function showTab(i, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('t'+i).classList.add('active');
+}
+
+function showStage(i) {
+  [0,1,2,3].forEach(j => {
+    document.getElementById('ps'+j).classList.toggle('active', j===i);
+    document.getElementById('pd'+j).classList.toggle('active', j===i);
+  });
+}
+
+function buildGlossary() {
+  const g = document.getElementById('glossary');
+  TERMS.forEach(([term, def]) => {
+    const d = document.createElement('div');
+    d.className = 'gterm';
+    d.innerHTML = `<div class="gterm-name">${term}</div><div class="gterm-hint">Click to expand</div><div class="gterm-def">${def}</div>`;
+    d.onclick = () => d.classList.toggle('open');
+    g.appendChild(d);
+  });
+}
+
+const answered = {};
+function buildQuiz() {
+  const qw = document.getElementById('quiz');
+  QUESTIONS.forEach((q, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.id = 'qq'+i;
+    div.innerHTML = `<p>Question ${i+1} of ${QUESTIONS.length}: ${q.q}</p>${q.opts.map((o,j)=>`<button class="quiz-opt" onclick="answer(${i},${j},this)">${o}</button>`).join('')}<div class="quiz-fb" id="qf${i}"></div>`;
+    qw.appendChild(div);
+  });
+}
+
+function answer(qi, oi, btn) {
+  if (answered[qi]) return;
+  answered[qi] = oi === QUESTIONS[qi].correct;
+  const q = QUESTIONS[qi];
+  document.querySelectorAll(`#qq${qi} .quiz-opt`).forEach((b,j) => {
+    b.disabled = true;
+    if (j===q.correct) b.classList.add('correct');
+    else if (j===oi) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('qf'+qi);
+  fb.className = 'quiz-fb show ' + (oi===q.correct ? 'ok' : 'no');
+  fb.innerHTML = `<strong>${oi===q.correct ? 'Correct.' : 'Not quite.'}</strong> ${q.fb}`;
+  if (Object.keys(answered).length === QUESTIONS.length) {
+    const score = Object.values(answered).filter(Boolean).length;
+    const sb = document.getElementById('scorebar');
+    document.getElementById('scorenum').textContent = score + '/' + QUESTIONS.length;
+    sb.classList.add('show');
+  }
+}
+
+buildGlossary();
+buildQuiz();
+</script>
+</body>
+</html>
